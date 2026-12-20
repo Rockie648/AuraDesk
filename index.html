@@ -521,7 +521,7 @@
     <button class="music-btn" id="musicToggle" type="button" aria-label="Toggle ambient music">&#9654;</button>
     <div class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
     <span class="music-label" id="musicLabel">Ambient</span>
-    <input class="vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" aria-label="Music volume" />
+    <input class="vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Music volume" />
   </div>
 
   <script>
@@ -534,18 +534,17 @@
       });
     }
 
-    // Chill ambient synth pad loop using Web Audio API
+    // Boosted ambient synth pad + soft melody (pure Web Audio API)
     let audioCtx = null;
     let masterGain = null;
     let isPlaying = false;
     let chordTimer = null;
 
-    // Warm minor-9th / ambient chord progression (Hz)
     const chords = [
-      [130.81, 196.00, 246.94, 293.66], // Cmaj9
-      [110.00, 164.81, 220.00, 261.63], // Am9
-      [146.83, 220.00, 261.63, 329.63], // Dm9
-      [98.00, 146.83, 196.00, 246.94]   // G6
+      [261.63, 329.63, 392.00, 493.88], // Cmaj7
+      [220.00, 261.63, 329.63, 392.00], // Am7
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [196.00, 246.94, 293.66, 392.00]  // G
     ];
     let chordIndex = 0;
 
@@ -555,6 +554,7 @@
       const notes = chords[chordIndex % chords.length];
       chordIndex++;
 
+      // Warm pad
       notes.forEach((freq) => {
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -564,20 +564,40 @@
         osc.frequency.setValueAtTime(freq, now);
 
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(520, now);
-        filter.frequency.exponentialRampToValueAtTime(900, now + 2.2);
-        filter.frequency.exponentialRampToValueAtTime(420, now + 4.4);
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(2200, now + 1.8);
+        filter.frequency.exponentialRampToValueAtTime(900, now + 3.8);
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.18, now + 1.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.6);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 4.1);
 
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(masterGain);
 
         osc.start(now);
-        osc.stop(now + 4.7);
+        osc.stop(now + 4.2);
+      });
+
+      // Soft sparkle melody so it's clearly audible on laptop speakers
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.45;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * 2, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.18, t + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(t);
+        osc.stop(t + 1.2);
       });
     }
 
@@ -609,7 +629,7 @@
         musicPill.classList.add("playing");
         musicToggle.innerHTML = "&#10074;&#10074;";
         playChord();
-        chordTimer = setInterval(playChord, 4200);
+        chordTimer = setInterval(playChord, 3800);
       } else {
         musicPill.classList.remove("playing");
         musicToggle.innerHTML = "&#9654;";
