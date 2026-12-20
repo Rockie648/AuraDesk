@@ -335,9 +335,9 @@
       gap: 10px;
       padding: 10px 14px;
       border-radius: 999px;
-      background: rgba(14, 18, 28, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      background: rgba(14, 18, 28, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(12px);
       z-index: 999;
     }
@@ -387,7 +387,7 @@
     }
 
     .vol-slider {
-      width: 68px;
+      width: 72px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -516,12 +516,14 @@
     </footer>
   </div>
 
-  <!-- Floating Ambient Music Player (Pure Web Audio API, no external files) -->
+  <!-- Real Audio File Player: upload music.mp3 to the root of your GitHub repo -->
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
   <div class="music-pill" id="musicPill">
-    <button class="music-btn" id="musicToggle" type="button" aria-label="Toggle ambient music">&#9654;</button>
+    <button class="music-btn" id="musicToggle" type="button" aria-label="Toggle background music">&#9654;</button>
     <div class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
-    <span class="music-label" id="musicLabel">Ambient</span>
-    <input class="vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Music volume" />
+    <span class="music-label" id="musicLabel">Music</span>
+    <input class="vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Music volume" />
   </div>
 
   <script>
@@ -534,106 +536,34 @@
       });
     }
 
-    // Boosted ambient synth pad + soft melody (pure Web Audio API)
-    let audioCtx = null;
-    let masterGain = null;
-    let isPlaying = false;
-    let chordTimer = null;
-
-    const chords = [
-      [261.63, 329.63, 392.00, 493.88], // Cmaj7
-      [220.00, 261.63, 329.63, 392.00], // Am7
-      [174.61, 220.00, 261.63, 329.63], // Fmaj7
-      [196.00, 246.94, 293.66, 392.00]  // G
-    ];
-    let chordIndex = 0;
-
-    function playChord() {
-      if (!audioCtx || !isPlaying) return;
-      const now = audioCtx.currentTime;
-      const notes = chords[chordIndex % chords.length];
-      chordIndex++;
-
-      // Warm pad
-      notes.forEach((freq) => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1400, now);
-        filter.frequency.exponentialRampToValueAtTime(2200, now + 1.8);
-        filter.frequency.exponentialRampToValueAtTime(900, now + 3.8);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.28, now + 0.6);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 4.1);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(masterGain);
-
-        osc.start(now);
-        osc.stop(now + 4.2);
-      });
-
-      // Soft sparkle melody so it's clearly audible on laptop speakers
-      notes.forEach((freq, i) => {
-        const t = now + i * 0.45;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq * 2, t);
-
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.18, t + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
-
-        osc.connect(gain);
-        gain.connect(masterGain);
-
-        osc.start(t);
-        osc.stop(t + 1.2);
-      });
-    }
-
+    const bgMusic = document.getElementById("bgMusic");
     const musicPill = document.getElementById("musicPill");
     const musicToggle = document.getElementById("musicToggle");
+    const musicLabel = document.getElementById("musicLabel");
     const volSlider = document.getElementById("volSlider");
 
+    bgMusic.volume = parseFloat(volSlider.value);
+
     volSlider.addEventListener("input", () => {
-      if (masterGain && audioCtx) {
-        masterGain.gain.setValueAtTime(parseFloat(volSlider.value), audioCtx.currentTime);
-      }
+      bgMusic.volume = parseFloat(volSlider.value);
     });
 
     musicToggle.addEventListener("click", () => {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = parseFloat(volSlider.value);
-        masterGain.connect(audioCtx.destination);
-      }
-
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-
-      isPlaying = !isPlaying;
-      if (isPlaying) {
-        musicPill.classList.add("playing");
-        musicToggle.innerHTML = "&#10074;&#10074;";
-        playChord();
-        chordTimer = setInterval(playChord, 3800);
+      if (bgMusic.paused) {
+        bgMusic.play()
+          .then(() => {
+            musicPill.classList.add("playing");
+            musicToggle.innerHTML = "&#10074;&#10074;";
+            musicLabel.textContent = "Playing";
+          })
+          .catch(() => {
+            musicLabel.textContent = "Add music.mp3";
+          });
       } else {
+        bgMusic.pause();
         musicPill.classList.remove("playing");
         musicToggle.innerHTML = "&#9654;";
-        clearInterval(chordTimer);
+        musicLabel.textContent = "Paused";
       }
     });
   </script>
