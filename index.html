@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuraDesk v2.1.1 — Lightweight Live Wallpaper Engine</title>
-  <meta name="description" content="AuraDesk v2.1.1 by Rockie44 Gamer — a lightweight C++ live wallpaper engine for Windows with a built-in Discover page and ~6 MB idle RAM." />
+  <title>AuraDesk v2.1.2 — Lightweight Live Wallpaper Engine</title>
+  <meta name="description" content="AuraDesk v2.1.2 by Rockie44 Gamer — a lightweight C++ live wallpaper engine for Windows with a built-in Discover page, fixed 4K video looping, and ~6 MB idle RAM." />
   <style>
     :root {
       --bg: #07090e;
@@ -245,6 +245,58 @@
       color: #e9d5ff;
     }
 
+    .changelog {
+      display: grid;
+      gap: 14px;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .log-item.latest {
+      border-left-color: var(--accent-2);
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .log-version {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #f8fafc;
+    }
+
+    .log-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+
+    .log-list {
+      margin-left: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .log-list li + li {
+      margin-top: 4px;
+    }
+
     .steps {
       display: grid;
       gap: 14px;
@@ -407,25 +459,25 @@
       </div>
       <nav>
         <a href="#whats-new">What's New</a>
+        <a href="#changelog">Update Log</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
-        <a href="https://github.com/Rockie648/AuraDesk/releases" target="_blank" rel="noopener">Releases</a>
       </nav>
     </header>
 
     <main>
       <section class="hero">
-        <div class="badge">v2.1.1 — New Discover Page &amp; Bug Fixes</div>
+        <div class="badge">v2.1.2 — 4K Looping Fix &amp; Expanded Discover Page</div>
         <h1>AuraDesk</h1>
         <p>
           A lightweight C++ live wallpaper engine for Windows built to stay out of your way.
-          ~6 MB idle RAM, clean system tray control, and now a built-in Discover page.
+          ~6 MB idle RAM, clean system tray control, and a growing built-in Discover page.
         </p>
         <div class="cta-group">
           <a class="btn btn-primary" href="https://github.com/Rockie648/AuraDesk/releases/latest/download/AuraDesk-Setup.exe">
-            Download AuraDesk-Setup.exe (v2.1.1)
+            Download AuraDesk-Setup.exe (v2.1.2)
           </a>
-          <a class="btn btn-secondary" href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1.1" target="_blank" rel="noopener">
+          <a class="btn btn-secondary" href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1.2" target="_blank" rel="noopener">
             Release Notes
           </a>
         </div>
@@ -435,18 +487,56 @@
       </section>
 
       <section id="whats-new">
-        <h2 class="section-title">What's New in v2.1.1</h2>
-        <p class="section-sub">Fresh features and stability polish in the latest release.</p>
+        <h2 class="section-title">What's New in v2.1.2</h2>
+        <p class="section-sub">Key improvements in the latest release.</p>
         <div class="grid-2">
           <div class="card highlight">
-            <span class="tag">New Feature</span>
-            <h3>Built-in Discover Page</h3>
-            <p>Browse and explore wallpapers directly inside AuraDesk without digging through folders or bouncing between browser tabs.</p>
+            <span class="tag">Bug Fix</span>
+            <h3>Fixed 4K Video Looping</h3>
+            <p>Resolved the looping bug on 4K video wallpapers for smoother, uninterrupted playback.</p>
           </div>
           <div class="card highlight">
-            <span class="tag">Bug Fixes</span>
-            <h3>Stability &amp; Config Polish</h3>
-            <p>Smoother playback handling, cleaner configuration persistence via <code>AuraDesk.ini</code>, and general reliability fixes across Windows 10/11.</p>
+            <span class="tag">Discover Page</span>
+            <h3>More Content Added</h3>
+            <p>Expanded the built-in Discover page with more entries to browse directly inside AuraDesk.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="changelog">
+        <h2 class="section-title">Update Log</h2>
+        <p class="section-sub">Recent changes and releases for AuraDesk.</p>
+        <div class="changelog">
+          <div class="log-item latest">
+            <div class="log-header">
+              <span class="log-version">v2.1.2</span>
+              <span class="log-badge">Latest</span>
+            </div>
+            <ul class="log-list">
+              <li>Fixed a 4K video looping bug for smoother playback.</li>
+              <li>Added more content to the Discover page.</li>
+            </ul>
+          </div>
+
+          <div class="log-item">
+            <div class="log-header">
+              <span class="log-version">v2.1.1</span>
+            </div>
+            <ul class="log-list">
+              <li>Added the built-in Discover page.</li>
+              <li>Switched config handling to <code>AuraDesk.ini</code> with preserved settings on update.</li>
+              <li>General stability and bug fixes.</li>
+            </ul>
+          </div>
+
+          <div class="log-item">
+            <div class="log-header">
+              <span class="log-version">v2.1</span>
+            </div>
+            <ul class="log-list">
+              <li>Lightweight C++ live wallpaper engine with Inno Setup installer.</li>
+              <li>System tray control and empty writable <code>wallpapers</code> folder.</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -489,7 +579,7 @@
             <div class="step-num">2</div>
             <div>
               <h3>Pick or Add a Wallpaper</h3>
-              <p>Open the new <strong>Discover</strong> page inside AuraDesk, or drop your own MP4 / video wallpapers into the folder below.</p>
+              <p>Open the <strong>Discover</strong> page inside AuraDesk, or drop your own MP4 / video wallpapers into the folder below.</p>
             </div>
           </div>
           <div class="step">
