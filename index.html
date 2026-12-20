@@ -1,408 +1,621 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuraDesk — Lightweight C++ Live Wallpaper Engine for Windows</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <title>AuraDesk v2.1.1 — Lightweight Live Wallpaper Engine</title>
+  <meta name="description" content="AuraDesk v2.1.1 by Rockie44 Gamer — a lightweight C++ live wallpaper engine for Windows with a built-in Discover page and ~6 MB idle RAM." />
   <style>
     :root {
-      --bg-main: #0b0e14;
-      --bg-card: #131822;
-      --border-subtle: #1f2937;
-      --accent-blue: #3b82f6;
-      --accent-cyan: #06b6d4;
+      --bg: #07090e;
+      --surface: rgba(18, 22, 34, 0.72);
+      --surface-hover: rgba(26, 32, 48, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef2ff;
+      --muted: #9aa4bf;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      background-color: var(--bg-main);
-      color: #f1f5f9;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
       overflow-x: hidden;
-    }
-
-    .font-mono-code {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
-
-    /* Subtle ambient glow behind hero */
-    .hero-glow {
-      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16) 0%, rgba(59, 130, 246, 0.08) 38%, rgba(11, 14, 20, 0) 72%);
-    }
-
-    /* Glowing primary download button */
-    .btn-glow {
-      background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
-      box-shadow: 0 0 24px rgba(6, 182, 212, 0.35), 0 8px 20px rgba(0, 0, 0, 0.4);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-    }
-
-    .btn-glow:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 34px rgba(6, 182, 212, 0.55), 0 12px 24px rgba(0, 0, 0, 0.5);
-      filter: brightness(1.06);
-    }
-
-    .btn-glow:active {
-      transform: translateY(0);
-    }
-
-    /* Card hover polish */
-    .feature-card {
-      background-color: var(--bg-card);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(56, 189, 248, 0.4);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 20px rgba(6, 182, 212, 0.08);
-    }
-
-    /* Subtle grid overlay */
-    .bg-grid {
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 40px 40px;
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 25%, rgba(168, 85, 247, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.08), transparent 42%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1040px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 78px 0 56px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 70%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(168, 85, 247, 0.36);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .smartscreen-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      opacity: 0.88;
+    }
+
+    section {
+      padding: 44px 0;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.4px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 26px;
+      font-size: 0.98rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .card.highlight {
+      border-color: rgba(168, 85, 247, 0.35);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.08), rgba(18, 22, 34, 0.78));
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+    }
+
+    .steps {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .copy-box {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(7, 9, 14, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #7dd3fc;
+    }
+
+    .copy-btn {
+      margin-left: auto;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 28px 0 90px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Floating Background Music Pill */
+    .music-pill {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(14, 18, 28, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      z-index: 999;
+    }
+
+    .music-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .eq span {
+      width: 3px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .music-pill.playing .eq span:nth-child(1) { animation: bounce 0.8s infinite ease-in-out; }
+    .music-pill.playing .eq span:nth-child(2) { animation: bounce 0.65s infinite ease-in-out 0.15s; }
+    .music-pill.playing .eq span:nth-child(3) { animation: bounce 0.9s infinite ease-in-out 0.3s; }
+
+    @keyframes bounce {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+
+    .music-label {
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .vol-slider {
+      width: 68px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .vol-slider { display: none; }
+      nav { gap: 12px; font-size: 0.85rem; }
     }
   </style>
 </head>
-<body class="min-h-screen bg-grid antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b0e14]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-      <a href="#top" class="flex items-center gap-2.5 text-white transition hover:opacity-90">
-        <!-- Inline SVG Logo -->
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 shadow-lg shadow-cyan-500/20">
-          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2.5"></rect>
-            <path d="M8 21h8"></path>
-            <path d="M12 17v4"></path>
-            <path d="m7 12 3-3 3 3 4-4"></path>
-          </svg>
-        </span>
-        <span class="text-lg font-bold tracking-tight">Aura<span class="text-cyan-400">Desk</span></span>
-      </a>
-
-      <nav class="flex items-center gap-2 sm:gap-5 text-sm font-medium text-slate-300">
-        <a href="#features" class="hidden sm:inline-block rounded-lg px-2 py-1 transition hover:text-cyan-400">Features</a>
-        <a href="#install" class="hidden sm:inline-block rounded-lg px-2 py-1 transition hover:text-cyan-400">How It Works</a>
-        <a href="https://github.com/Rockie648/AuraDesk/releases/download/v2.1/AuraDesk-Setup.exe"
-           class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 text-cyan-300 transition hover:bg-cyan-500/20 hover:text-white">
-          Download
-        </a>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>AuraDesk</span>
+      </div>
+      <nav>
+        <a href="#whats-new">What's New</a>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/Rockie648/AuraDesk/releases" target="_blank" rel="noopener">Releases</a>
       </nav>
-    </div>
-  </header>
+    </header>
 
-  <main id="top" class="relative">
-    <!-- Ambient Hero Glow -->
-    <div class="hero-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]"></div>
-
-    <!-- Hero Section -->
-    <section class="relative mx-auto max-w-6xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pt-24 lg:pb-24">
-      <!-- Version / Status Pill -->
-      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-[#131822]/90 px-4 py-1.5 text-xs font-medium text-slate-300 shadow-inner">
-        <span class="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]"></span>
-        v2.1 for Windows &bull; Native C++ &bull; Free Forever
-      </div>
-
-      <h1 class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
-        <span class="bg-gradient-to-r from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent">AuraDesk</span>
-      </h1>
-
-      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-        A lightweight C++ live wallpaper engine for Windows running at <span class="font-semibold text-cyan-300">~6 MB RAM in settings view</span>.
-        Clean system tray control, simple <code class="font-mono-code rounded bg-slate-800/90 px-1.5 py-0.5 text-sm text-cyan-300">livewall.ini</code> config, and zero bloat &mdash; built by <span class="font-semibold text-white">Rockie44 Gamer</span>.
-      </p>
-
-      <!-- Primary CTA -->
-      <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <a href="https://github.com/Rockie648/AuraDesk/releases/latest/download/AuraDesk-Setup.exe"
-           class="btn-glow inline-flex w-full items-center justify-center gap-2.5 rounded-xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Download AuraDesk v2.1 (Setup.exe)
-        </a>
-
-        <a href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1" target="_blank" rel="noopener noreferrer"
-           class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-[#131822] px-6 py-3.5 text-base font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300 sm:w-auto">
-          Release Notes (v2.1)
-        </a>
-      </div>
-
-      <!-- Subtle SmartScreen Note -->
-      <div class="mx-auto mt-6 max-w-xl rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200/85 sm:text-sm">
-        <span class="font-semibold text-amber-300">Windows SmartScreen:</span> Because AuraDesk v2.1 is an independent unsigned build, Windows may warn on first launch. Click <span class="font-semibold text-white">More info &rarr; Run anyway</span> to install.
-      </div>
-
-      <!-- Quick Stats Bar -->
-      <div class="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <div class="rounded-xl border border-slate-800/90 bg-[#131822]/90 px-4 py-3">
-          <div class="text-xl font-bold text-cyan-400">~6 MB</div>
-          <div class="text-xs text-slate-400">Settings RAM</div>
-        </div>
-        <div class="rounded-xl border border-slate-800/90 bg-[#131822]/90 px-4 py-3">
-          <div class="text-xl font-bold text-white">C++</div>
-          <div class="text-xs text-slate-400">Native Win32</div>
-        </div>
-        <div class="rounded-xl border border-slate-800/90 bg-[#131822]/90 px-4 py-3">
-          <div class="text-xl font-bold text-white">Tray</div>
-          <div class="text-xs text-slate-400">Background Mode</div>
-        </div>
-        <div class="rounded-xl border border-slate-800/90 bg-[#131822]/90 px-4 py-3">
-          <div class="text-xl font-bold text-emerald-400">100% Free</div>
-          <div class="text-xs text-slate-400">No Bloat or Ads</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Grid -->
-    <section id="features" class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-      <div class="mb-10 text-center sm:mb-12">
-        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-4xl">Built to Stay Out of Your Way</h2>
-        <p class="mx-auto mt-3 max-w-xl text-sm text-slate-400 sm:text-base">
-          Everything you need for live desktop wallpapers, stripped down to pure performance.
+    <main>
+      <section class="hero">
+        <div class="badge">v2.1.1 — New Discover Page &amp; Bug Fixes</div>
+        <h1>AuraDesk</h1>
+        <p>
+          A lightweight C++ live wallpaper engine for Windows built to stay out of your way.
+          ~6 MB idle RAM, clean system tray control, and now a built-in Discover page.
         </p>
-      </div>
-
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Feature 1 -->
-        <div class="feature-card rounded-2xl p-6">
-          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-            </svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white">Ultra-Light (~6 MB RAM)</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Engineered to run effortlessly even on older laptops and gaming rigs without stealing FPS or memory from your games.
-          </p>
+        <div class="cta-group">
+          <a class="btn btn-primary" href="https://github.com/Rockie648/AuraDesk/releases/latest/download/AuraDesk-Setup.exe">
+            Download AuraDesk-Setup.exe (v2.1.1)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1.1" target="_blank" rel="noopener">
+            Release Notes
+          </a>
         </div>
-
-        <!-- Feature 2 -->
-        <div class="feature-card rounded-2xl p-6">
-          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-              <path d="M3 15h18"></path>
-              <circle cx="17" cy="18" r="1"></circle>
-            </svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white">Clean Tray Mode</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Sits quietly in your Windows system tray. Right-click to switch settings, pause, or exit cleanly with zero taskbar clutter.
-          </p>
+        <div class="smartscreen-note">
+          Unsigned indie build: if Windows SmartScreen appears, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.
         </div>
+      </section>
 
-        <!-- Feature 3 -->
-        <div class="feature-card rounded-2xl p-6">
-          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="8" y1="13" x2="16" y2="13"></line>
-              <line x1="8" y1="17" x2="13" y2="17"></line>
-            </svg>
+      <section id="whats-new">
+        <h2 class="section-title">What's New in v2.1.1</h2>
+        <p class="section-sub">Fresh features and stability polish in the latest release.</p>
+        <div class="grid-2">
+          <div class="card highlight">
+            <span class="tag">New Feature</span>
+            <h3>Built-in Discover Page</h3>
+            <p>Browse and explore wallpapers directly inside AuraDesk without digging through folders or bouncing between browser tabs.</p>
           </div>
-          <h3 class="text-lg font-semibold text-white">Simple Config (livewall.ini)</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            No bloated database or cloud account. All preferences live in a plain, human-readable <code class="font-mono-code text-cyan-300">livewall.ini</code> file.
-          </p>
-        </div>
-
-        <!-- Feature 4 -->
-        <div class="feature-card rounded-2xl p-6">
-          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-            </svg>
+          <div class="card highlight">
+            <span class="tag">Bug Fixes</span>
+            <h3>Stability &amp; Config Polish</h3>
+            <p>Smoother playback handling, cleaner configuration persistence via <code>AuraDesk.ini</code>, and general reliability fixes across Windows 10/11.</p>
           </div>
-          <h3 class="text-lg font-semibold text-white">Bring Your Own Wallpapers</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Ships with a clean, empty, writable <code class="font-mono-code text-cyan-300">wallpapers</code> folder — no bulky bundled videos or copyright clutter.
-          </p>
         </div>
+      </section>
 
-        <!-- Feature 5 -->
-        <div class="feature-card rounded-2xl p-6 md:col-span-2 lg:col-span-2">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 18 22 12 16 6"></polyline>
-                <polyline points="8 6 2 12 8 18"></polyline>
-              </svg>
-            </div>
+      <section id="features">
+        <h2 class="section-title">Why AuraDesk?</h2>
+        <p class="section-sub">No Electron bloat. Just fast, native performance.</p>
+        <div class="grid-4">
+          <div class="card">
+            <h3>~6 MB Idle RAM</h3>
+            <p>Native C++ engine designed to run effortlessly even on older dual-core laptops and 8 GB RAM setups.</p>
+          </div>
+          <div class="card">
+            <h3>System Tray First</h3>
+            <p>Lives quietly in your tray so you can switch wallpapers or open the Discover page in a single click.</p>
+          </div>
+          <div class="card">
+            <h3>Bring Your Own Media</h3>
+            <p>Creates a clean, writable <code>wallpapers</code> folder with zero copyrighted bloat bundled in the installer.</p>
+          </div>
+          <div class="card">
+            <h3>Clean Setup</h3>
+            <p>Per-user Inno Setup installer that installs to AppData—no admin clutter and clean uninstall support.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2 class="section-title">Quick 3-Step Setup</h2>
+        <p class="section-sub">Get live wallpapers running in under a minute.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
             <div>
-              <h3 class="text-lg font-semibold text-white">Fast Native C++</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                Compiled directly to a lean Windows executable (<code class="font-mono-code text-cyan-300">AuraDesk.exe</code>) using <code class="font-mono-code text-slate-300">g++</code> and Win32 APIs — no Electron, no heavy web runtime, and instant startup.
-              </p>
+              <h3>Download &amp; Install</h3>
+              <p>Run <code>AuraDesk-Setup.exe</code>. If SmartScreen shows up, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</p>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quick Install / How It Works Section -->
-    <section id="install" class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <!-- Steps Column -->
-        <div class="lg:col-span-2">
-          <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Quick Install / How It Works</h2>
-          <p class="mt-2 text-sm text-slate-400 sm:text-base">Up and running on Windows in under a minute.</p>
-
-          <div class="mt-8 space-y-4">
-            <!-- Step 1 -->
-            <div class="feature-card flex items-start gap-4 rounded-2xl p-5">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/20 text-sm font-bold text-cyan-400 ring-1 ring-cyan-500/30">
-                1
-              </span>
-              <div>
-                <h3 class="text-base font-semibold text-white">Download AuraDesk-Setup.exe</h3>
-                <p class="mt-1 text-sm text-slate-400">
-                  Grab the latest release straight from GitHub Releases. Zero popups, zero adware bundles.
-                </p>
-              </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Pick or Add a Wallpaper</h3>
+              <p>Open the new <strong>Discover</strong> page inside AuraDesk, or drop your own MP4 / video wallpapers into the folder below.</p>
             </div>
-
-            <!-- Step 2 -->
-            <div class="feature-card flex items-start gap-4 rounded-2xl p-5">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/20 text-sm font-bold text-cyan-400 ring-1 ring-cyan-500/30">
-                2
-              </span>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-base font-semibold text-white">Run the Inno Setup installer</h3>
-                <p class="mt-1 text-sm text-slate-400">
-                  Installs cleanly per-user to your local app folder with Start Menu & desktop shortcuts — no admin mess required.
-                </p>
-                <div class="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0b0e14] px-3 py-2">
-                  <code id="installPath" class="font-mono-code truncate text-xs text-cyan-300 sm:text-sm">%LOCALAPPDATA%\AuraDesk\wallpapers</code>
-                  <button type="button" id="copyPathBtn"
-                          class="ml-auto rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-cyan-500/20 hover:text-cyan-300">
-                    Copy Path
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="feature-card flex items-start gap-4 rounded-2xl p-5">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/20 text-sm font-bold text-cyan-400 ring-1 ring-cyan-500/30">
-                3
-              </span>
-              <div>
-                <h3 class="text-base font-semibold text-white">Drop your MP4/video wallpapers &amp; launch</h3>
-                <p class="mt-1 text-sm text-slate-400">
-                  Paste your favorite MP4 or video loops into the <code class="font-mono-code text-cyan-300">wallpapers</code> folder and control everything from the system tray icon.
-                </p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Wallpapers Folder Path</h3>
+              <p>Click copy and paste into Windows Explorer (<code>Win + R</code>) anytime you want to manage your files:</p>
+              <div class="copy-box">
+                <span id="wp-path">%LOCALAPPDATA%\AuraDesk\wallpapers</span>
+                <button class="copy-btn" type="button" onclick="copyPath()">Copy</button>
               </div>
             </div>
           </div>
         </div>
+      </section>
+    </main>
 
-        <!-- Creator Sidebar Card -->
-        <aside class="lg:mt-[76px]">
-          <div class="feature-card sticky top-24 rounded-2xl p-6">
-            <div class="flex items-center gap-3">
-              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-sm font-extrabold text-white shadow-md">
-                R44
-              </div>
-              <div>
-                <h3 class="text-base font-semibold text-white">Made by Rockie44 Gamer</h3>
-                <p class="text-xs text-slate-400">Indie C++ &amp; Windows Utility</p>
-              </div>
-            </div>
-
-            <p class="mt-4 text-sm leading-relaxed text-slate-400">
-              AuraDesk v2.1 is completely free to download and use &mdash; no locked features, no broken checkout pages, and no clutter.
-            </p>
-
-            <div class="mt-6 space-y-2.5">
-              <a href="https://github.com/Rockie648/AuraDesk/releases/download/v2.1/AuraDesk-Setup.exe"
-                 class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b0e14] px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
-                <span>Direct Installer (v2.1)</span>
-                <span class="text-slate-500">&rarr;</span>
-              </a>
-              <a href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1" target="_blank" rel="noopener noreferrer"
-                 class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b0e14] px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
-                <span>GitHub Release Tag</span>
-                <span class="text-slate-500">&rarr;</span>
-              </a>
-              <a href="https://github.com/Rockie648/AuraDesk" target="_blank" rel="noopener noreferrer"
-                 class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-[#0b0e14] px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
-                <span>Repository</span>
-                <span class="text-slate-500">&rarr;</span>
-              </a>
-            </div>
-          </div>
-        </aside>
+    <footer>
+      <div>Copyright &copy; 2026 Rockie44 Gamer / AuraDesk</div>
+      <div class="footer-links">
+        <a href="https://youtube.com/@Rockie44Gamer" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://github.com/Rockie648/AuraDesk/releases" target="_blank" rel="noopener">GitHub Releases</a>
       </div>
-    </section>
-  </main>
+    </footer>
+  </div>
 
-  <!-- Footer -->
-  <footer class="mt-12 border-t border-slate-800/80 bg-[#0b0e14]">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-center text-sm text-slate-400 sm:flex-row sm:px-6 sm:text-left">
-      <p>
-        &copy; <span id="year">2026</span> <span class="font-semibold text-white">AuraDesk</span> &mdash; Built by <span class="font-medium text-cyan-400">Rockie44 Gamer</span>.
-      </p>
-      <div class="flex items-center gap-5">
-        <a href="https://github.com/Rockie648/AuraDesk/releases/download/v2.1/AuraDesk-Setup.exe" class="transition hover:text-white">Download</a>
-        <a href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">Releases</a>
-        <a href="https://github.com/Rockie648/AuraDesk" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">GitHub</a>
-      </div>
-    </div>
-  </footer>
+  <!-- Floating Ambient Music Player (Pure Web Audio API, no external files) -->
+  <div class="music-pill" id="musicPill">
+    <button class="music-btn" id="musicToggle" type="button" aria-label="Toggle ambient music">&#9654;</button>
+    <div class="eq" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span class="music-label" id="musicLabel">Ambient</span>
+    <input class="vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" aria-label="Music volume" />
+  </div>
 
-  <!-- Minimal JS for Copy Path Button & Year -->
   <script>
-    (function () {
-      const yearEl = document.getElementById('year');
-      if (yearEl) {
-        yearEl.textContent = new Date().getFullYear();
+    function copyPath() {
+      const text = document.getElementById("wp-path").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector(".copy-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy"), 1500);
+      });
+    }
+
+    // Chill ambient synth pad loop using Web Audio API
+    let audioCtx = null;
+    let masterGain = null;
+    let isPlaying = false;
+    let chordTimer = null;
+
+    // Warm minor-9th / ambient chord progression (Hz)
+    const chords = [
+      [130.81, 196.00, 246.94, 293.66], // Cmaj9
+      [110.00, 164.81, 220.00, 261.63], // Am9
+      [146.83, 220.00, 261.63, 329.63], // Dm9
+      [98.00, 146.83, 196.00, 246.94]   // G6
+    ];
+    let chordIndex = 0;
+
+    function playChord() {
+      if (!audioCtx || !isPlaying) return;
+      const now = audioCtx.currentTime;
+      const notes = chords[chordIndex % chords.length];
+      chordIndex++;
+
+      notes.forEach((freq) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(520, now);
+        filter.frequency.exponentialRampToValueAtTime(900, now + 2.2);
+        filter.frequency.exponentialRampToValueAtTime(420, now + 4.4);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 1.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.6);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 4.7);
+      });
+    }
+
+    const musicPill = document.getElementById("musicPill");
+    const musicToggle = document.getElementById("musicToggle");
+    const volSlider = document.getElementById("volSlider");
+
+    volSlider.addEventListener("input", () => {
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(parseFloat(volSlider.value), audioCtx.currentTime);
+      }
+    });
+
+    musicToggle.addEventListener("click", () => {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(volSlider.value);
+        masterGain.connect(audioCtx.destination);
       }
 
-      const copyBtn = document.getElementById('copyPathBtn');
-      const pathEl = document.getElementById('installPath');
-
-      if (copyBtn && pathEl) {
-        copyBtn.addEventListener('click', function () {
-          const textToCopy = pathEl.textContent.trim();
-          const tempInput = document.createElement('textarea');
-          tempInput.value = textToCopy;
-          tempInput.setAttribute('readonly', '');
-          tempInput.style.position = 'absolute';
-          tempInput.style.left = '-9999px';
-          document.body.appendChild(tempInput);
-          tempInput.select();
-
-          try {
-            document.execCommand('copy');
-            copyBtn.textContent = 'Copied!';
-            copyBtn.classList.add('text-emerald-300', 'bg-emerald-500/20');
-          } catch (err) {
-            copyBtn.textContent = 'Failed';
-          }
-
-          document.body.removeChild(tempInput);
-
-          setTimeout(function () {
-            copyBtn.textContent = 'Copy Path';
-            copyBtn.classList.remove('text-emerald-300', 'bg-emerald-500/20');
-          }, 2000);
-        });
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
       }
-    })();
+
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        musicPill.classList.add("playing");
+        musicToggle.innerHTML = "&#10074;&#10074;";
+        playChord();
+        chordTimer = setInterval(playChord, 4200);
+      } else {
+        musicPill.classList.remove("playing");
+        musicToggle.innerHTML = "&#9654;";
+        clearInterval(chordTimer);
+      }
+    });
   </script>
 </body>
 </html>
