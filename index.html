@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AuraDesk — Lightweight Live Wallpaper Engine</title>
-  <meta name="description" content="AuraDesk v2.1.3 by Rockie44 Gamer — a lightweight C++ live wallpaper engine for Windows with fixed high GPU usage, a built-in video optimizer, and ~6 MB idle RAM." />
+  <meta name="description" content="AuraDesk v2.1.4 by Rockie44 Gamer — a lightweight C++ live wallpaper engine for Windows with instant video resume, video optimizer, Discover page, and ~6 MB idle RAM." />
   <style>
     :root {
       --bg: #07090e;
@@ -31,10 +31,77 @@
       line-height: 1.6;
       min-height: 100vh;
       overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 25%, rgba(168, 85, 247, 0.14), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.08), transparent 42%);
+      position: relative;
+    }
+
+    /* Animated Aurora Background */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background: #07090e;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, #38bdf8, transparent 70%);
+      top: -120px;
+      left: -100px;
+      animation: drift1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 580px;
+      height: 580px;
+      background: radial-gradient(circle, #a855f7, transparent 70%);
+      top: 18%;
+      right: -140px;
+      animation: drift2 20s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      bottom: -140px;
+      left: 32%;
+      animation: drift3 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(120px, 80px) scale(1.18); }
+    }
+
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-110px, 110px) scale(1.12); }
+    }
+
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(80px, -90px) scale(1.22); }
+    }
+
+    /* Subtle Floating Particles Canvas */
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
     }
 
     a {
@@ -100,6 +167,7 @@
       font-size: 0.85rem;
       font-weight: 600;
       margin-bottom: 22px;
+      backdrop-filter: blur(8px);
     }
 
     .hero h1 {
@@ -160,6 +228,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
+      backdrop-filter: blur(8px);
     }
 
     .btn-secondary:hover {
@@ -256,6 +325,7 @@
       border-left: 3px solid var(--accent);
       border-radius: 12px;
       padding: 18px 20px;
+      backdrop-filter: blur(10px);
     }
 
     .log-item.latest {
@@ -310,6 +380,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px 20px;
+      backdrop-filter: blur(10px);
     }
 
     .step-num {
@@ -377,7 +448,6 @@
       color: var(--accent);
     }
 
-    /* Floating Background Music Pill */
     .music-pill {
       position: fixed;
       right: 20px;
@@ -448,9 +518,21 @@
       .vol-slider { display: none; }
       nav { gap: 12px; font-size: 0.85rem; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+      #particles { display: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
   <div class="container">
     <header>
       <div class="brand">
@@ -467,17 +549,17 @@
 
     <main>
       <section class="hero">
-        <div class="badge">v2.1.3 — Low GPU Fix &amp; Video Optimizer</div>
+        <div class="badge">v2.1.4 — Instant Video Resume &amp; Deep Sleep Removed</div>
         <h1>AuraDesk</h1>
         <p>
           A lightweight C++ live wallpaper engine for Windows built to stay out of your way.
-          ~6 MB idle RAM, low GPU usage, a built-in video optimizer, and a growing Discover page.
+          ~6 MB idle RAM, instant resume after fullscreen apps, video optimizer, Discover page, and bundled <code>libmpv-2.dll</code> support.
         </p>
         <div class="cta-group">
           <a class="btn btn-primary" href="https://github.com/Rockie648/AuraDesk/releases/latest/download/AuraDesk-Setup.exe">
             Download Latest
           </a>
-          <a class="btn btn-secondary" href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1.3" target="_blank" rel="noopener">
+          <a class="btn btn-secondary" href="https://github.com/Rockie648/AuraDesk/releases/tag/v2.1.4" target="_blank" rel="noopener">
             Release Notes
           </a>
         </div>
@@ -487,23 +569,23 @@
       </section>
 
       <section id="whats-new">
-        <h2 class="section-title">What's New in v2.1.3</h2>
-        <p class="section-sub">Our biggest performance upgrade yet.</p>
+        <h2 class="section-title">What's New in v2.1.4</h2>
+        <p class="section-sub">Faster recovery after games and fullscreen apps.</p>
         <div class="grid-3">
           <div class="card highlight">
             <span class="tag">Performance</span>
-            <h3>Fixed High GPU Usage</h3>
-            <p>Resolved excessive GPU spikes so your live wallpapers run cool and smooth in the background while you game or work.</p>
+            <h3>Instant Video Resume</h3>
+            <p>Wallpapers resume as fast as possible when a maximized or fullscreen window is minimized or closed.</p>
           </div>
           <div class="card highlight">
-            <span class="tag">New Tool</span>
-            <h3>Built-in Video Optimizer</h3>
-            <p>Optimize your video wallpapers right inside AuraDesk for lighter playback and better system efficiency.</p>
+            <span class="tag">Cleanup</span>
+            <h3>Removed Deep Sleep</h3>
+            <p>Dropped the deep sleep mode so playback stays responsive and predictable on wake.</p>
           </div>
           <div class="card highlight">
-            <span class="tag">Features</span>
-            <h3>More New Features</h3>
-            <p>Added new capabilities and quality-of-life improvements to make managing your desktop easier than ever.</p>
+            <span class="tag">Installer</span>
+            <h3>Runtime &amp; Folders Ready</h3>
+            <p>Packages <code>libmpv-2.dll</code> and creates writable <code>wallpapers</code> and <code>optimized</code> folders.</p>
           </div>
         </div>
       </section>
@@ -522,7 +604,7 @@
           </div>
           <div class="card">
             <h3>Bring Your Own Media</h3>
-            <p>Creates a clean, writable <code>wallpapers</code> folder with zero copyrighted bloat bundled in the installer.</p>
+            <p>Creates clean, writable <code>wallpapers</code> and <code>optimized</code> folders with zero copyrighted bloat bundled in the installer.</p>
           </div>
           <div class="card">
             <h3>Clean Setup</h3>
@@ -569,8 +651,19 @@
         <div class="changelog">
           <div class="log-item latest">
             <div class="log-header">
-              <span class="log-version">v2.1.3</span>
+              <span class="log-version">v2.1.4</span>
               <span class="log-badge">Latest</span>
+            </div>
+            <ul class="log-list">
+              <li>Fixed video resume to recover as fast as possible after maximized or fullscreen apps close or minimize.</li>
+              <li>Removed the deep sleep feature.</li>
+              <li>Bundled <code>libmpv-2.dll</code> and added the writable <code>optimized</code> folder in the installer.</li>
+            </ul>
+          </div>
+
+          <div class="log-item">
+            <div class="log-header">
+              <span class="log-version">v2.1.3</span>
             </div>
             <ul class="log-list">
               <li>Fixed high GPU usage for cooler, smoother background performance.</li>
@@ -642,6 +735,7 @@
       });
     }
 
+    // Background Music Player
     const bgMusic = document.getElementById("bgMusic");
     const musicPill = document.getElementById("musicPill");
     const musicToggle = document.getElementById("musicToggle");
@@ -672,6 +766,57 @@
         musicLabel.textContent = "Paused";
       }
     });
+
+    // Lightweight Floating Particles
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!prefersReduced) {
+      let w, h;
+      const dots = [];
+      const count = 42;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < count; i++) {
+        dots.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          a: Math.random() * 0.45 + 0.15,
+          color: i % 2 === 0 ? "56, 189, 248" : "168, 85, 247"
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        for (const d of dots) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = w;
+          if (d.x > w) d.x = 0;
+          if (d.y < 0) d.y = h;
+          if (d.y > h) d.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${d.color}, ${d.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
   </script>
 </body>
 </html>
